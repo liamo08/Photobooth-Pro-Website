@@ -618,6 +618,23 @@
   <p id="appSignedIn" style="display:none;margin-top:14px;font-size:14px;color:#5b21b6;background:#f5f0ff;border:1px solid #e4d8ff;border-radius:999px;padding:8px 16px;width:fit-content;margin-left:auto;margin-right:auto;"></p>
 </section>
 
+<!-- 7-day Event Pass: only shown from the booth's trial "Remove watermark"
+     button (pricing link with offer=event_pass). -->
+<section id="eventPass" style="display:none;max-width:960px;margin:0 auto 28px;padding:0 24px;">
+  <div style="border:2px solid #7c3aed;background:#fff;border-radius:16px;padding:24px 28px;">
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;">
+      <div style="flex:1 1 320px;">
+        <h2 style="margin:0 0 6px;font-size:22px;color:var(--ink);">Just one event? Get a 7-day Event Pass</h2>
+        <p style="margin:0;font-size:14px;line-height:1.6;color:var(--muted);">No watermark on your photos for 7 days, starting now: set up, run the event and send the gallery. One payment, nothing renews, 2 devices included. Doing more than one event? A monthly plan below costs less.</p>
+      </div>
+      <div style="flex:1 1 320px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button type="button" class="card-cta card-cta--outline" style="margin:0;" onclick="handleSubscribe('basic_pass'); return false;">Basic pass <span data-prepaid="basic_pass">&euro;19</span></button>
+        <button type="button" class="card-cta card-cta--primary" style="margin:0;" onclick="handleSubscribe('ai_pass'); return false;">Pro pass (AI) <span data-prepaid="ai_pass">&euro;45</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Toggle -->
 <div class="toggle-wrap">
   <span class="toggle-label active" id="monthlyLabel">Monthly</span>
@@ -990,6 +1007,10 @@
   if (HANDOFF) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   }
+  if (APP_PARAMS.get('offer') === 'event_pass' && APP_PARAMS.get('src') === 'app') {
+    const ep = document.getElementById('eventPass');
+    if (ep) ep.style.display = 'block';
+  }
   function bookLive(c) {
     if (!dynamicPricing) return c === 'EUR' || c === 'USD';
     const p = BOOK_PREFIX[c];
@@ -1118,8 +1139,10 @@
     basic_12mo: 'Basic - 12 months, paid once',
     ai_6mo: 'Pro - 6 months, paid once',
     ai_12mo: 'Pro - 12 months, paid once',
+    basic_pass: 'Basic - 7-day Event Pass',
+    ai_pass: 'Pro - 7-day Event Pass',
   };
-  const PREPAID_KEYS = new Set(['basic_6mo','basic_12mo','ai_6mo','ai_12mo']);
+  const PREPAID_KEYS = new Set(['basic_6mo','basic_12mo','ai_6mo','ai_12mo','basic_pass','ai_pass']);
   let prepaidPrices = null;
   async function loadPrepaidPrices() {
     try {
